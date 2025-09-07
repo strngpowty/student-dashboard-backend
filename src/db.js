@@ -1,15 +1,9 @@
-const mysql = require('mysql2');
-require('dotenv').config();
+const knex = require('knex');
+const knexConfig = require('../knexfile.js'); // adjust path if needed
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+// use environment from .env (default to development)
+const env = process.env.NODE_ENV || 'development';
 
-module.exports = pool.promise();
+const db = knex(knexConfig[env]);
+
+module.exports = db;

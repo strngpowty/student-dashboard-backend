@@ -4,19 +4,30 @@ const cors = require('cors');
 require('dotenv').config();
 const db = require('./src/db');
 const app = express();
+const cookieParser = require('cookie-parser'); 
+const path = require("path");
 
 app.use(cors());
 app.use(bodyParser.json());
+app.use(cookieParser());
+app.use("/static", express.static(path.join(__dirname, "config")));
 
-app.get('/test-db', async (req, res) => {
-  try {
-    const [rows] = await db.query('SHOW TABLES');
-    res.json({ tables: rows });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'DB connection failed' });
-  }
+app.use((req, res, next) => {
+  console.log('=== NEW REQUEST ===');
+  console.log('Method:', req.method);
+  console.log('URL:', req.url);
+  console.log('Headers:', req.headers);
+  console.log('Body:', req.body);
+  console.log('===================');
+  console.log('token', req.cookies);
+  next();
 });
+
+const authRoutes = require('./src/routes/auth');
+app.use('/api/auth', authRoutes);
+
+const dashboardRoutes = require('./src/routes/api');
+app.use('/api/dashboard', dashboardRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
